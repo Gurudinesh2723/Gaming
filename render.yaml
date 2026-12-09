@@ -1,0 +1,55 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo.
+# Secrets marked "sync: false" are asked for once when the Blueprint is created; they never live in this file.
+# Test server: use devnet keys only, never mainnet.
+services:
+  - type: web
+    name: proxplay
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    branch: main
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_WEB
+        value: "1"
+      - key: TOKEN_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: proxplay-db
+          property: connectionString
+      - key: SEED_DEMO
+        value: "1"
+      - key: SAMPLE_AGENTS
+        value: "1"
+      - key: PUBLIC_WEB_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Solana wallet gateway (devnet). Leave the secrets empty to start with the wallet disabled.
+      - key: WALLET_MODE
+        value: devnet
+      - key: SOLANA_RPC_URL
+        value: https://api.devnet.solana.com
+      - key: WALLET_MASTER_SEED
+        sync: false
+      - key: TREASURY_WALLET_ADDRESS
+        sync: false
+      - key: TREASURY_WALLET_PRIVATE_KEY
+        sync: false
+      - key: ADMIN_WALLET_ADDRESS
+        sync: false
+      - key: IDLE_MINT
+        sync: false
+      - key: COINFLOW_ENABLED
+        value: "0"
+
+databases:
+  - name: proxplay-db
+    plan: free
+    databaseName: proxplay
