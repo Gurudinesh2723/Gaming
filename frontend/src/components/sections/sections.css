@@ -1,0 +1,51 @@
+/* Player sections (Games, Tournaments, Leaderboards, Wallet). Built on the dashboard shell tokens so the pages look
+   native inside the shell; outside it (signed out visitors on the website chrome) the same tokens are defined here. */
+.sx-page { container: dashpage / inline-size; display: grid; gap: var(--dash-gap); min-width: 0; --sx-sticky: 60px; }
+.sx-page > * { min-width: 0; }
+.sx-page:not(.dash-root .sx-page) {
+  --dash-gutter: clamp(14px, 1.8vw, 40px); --dash-gap: clamp(10px, 0.85vw, 18px); --dash-pad: clamp(14px, 1.05vw, 22px);
+  --dash-radius: clamp(14px, 1.05vw, 20px); --dash-ctl: 38px; --dash-fs: 13px; --dash-fs-sm: 11.5px; --sx-sticky: 68px;
+  width: 100%; max-width: 1680px; margin-inline: auto; padding: clamp(16px, 3vh, 32px) var(--dash-gutter) 64px;
+}
+
+.sx-title { font-size: clamp(22px, calc(12px + 0.95vw), 32px); line-height: 0.95; }
+.sx-hero-title { font-size: clamp(30px, calc(14px + 2vw), 54px); line-height: 0.9; }
+
+/* inputs in the shell style */
+.sx-input {
+  height: var(--dash-ctl); width: 100%; min-width: 0; border-radius: 11px; border: 1px solid rgb(var(--px-text-2-rgb) / .14);
+  background: rgba(255, 255, 255, .03); padding-inline: 12px; font-size: 13px; color: var(--px-text); transition: border-color .2s, background .2s;
+}
+.sx-input::placeholder { color: var(--px-muted); }
+.sx-input:hover { border-color: rgb(var(--px-text-2-rgb) / .28); }
+.sx-input:focus { outline: none; border-color: rgb(var(--px-acc-rgb) / .7); background: rgb(var(--px-acc-rgb) / .04); box-shadow: 0 0 0 3px rgb(var(--px-acc-rgb) / .14); }
+select.sx-input { appearance: none; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A93A3' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; background-size: 10px 6px; }
+select.sx-input option { background: var(--px-surface); color: var(--px-text); }
+
+/* game catalogue */
+.sx-games { display: grid; gap: var(--dash-gap); grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); }
+.sx-card-lift { transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s, box-shadow .25s; }
+.sx-card-lift:hover { transform: translateY(-2px); border-color: rgb(var(--px-text-2-rgb) / .24); }
+.sx-card-lift:hover .sx-zoom { transform: scale(1.06); }
+.sx-zoom { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+
+/* three cards in a row from laptop widths (the shell's dash-g3 waits for 1080 px) */
+.sx-g3 { display: grid; gap: var(--dash-gap); grid-template-columns: minmax(0, 1fr); }
+@container dashpage (min-width: 720px) { .sx-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sx-g3 > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@container dashpage (min-width: 980px) { .sx-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sx-g3 > :last-child:nth-child(odd) { grid-column: auto; } }
+.sx-g3 > * { min-width: 0; }
+
+/* compact markdown (rulebook inside a card) */
+.sx-md { font-size: 13px !important; line-height: 1.65 !important; }
+.sx-md h1 { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-size: 16px !important; line-height: 1.3 !important; font-weight: 700; color: var(--px-text); margin: 0 0 8px !important; }
+.sx-md h2 { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-size: 14.5px !important; line-height: 1.3 !important; font-weight: 700; color: var(--px-text); margin: 16px 0 6px !important; }
+.sx-md h3, .sx-md h4 { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-size: 13.5px !important; line-height: 1.3 !important; font-weight: 600; color: var(--px-text); margin: 12px 0 4px !important; }
+.sx-md p { margin: 8px 0 !important; }
+.sx-md ul, .sx-md ol { margin: 8px 0 !important; }
+
+/* sticky table header under the shell's top bar */
+.sx-sticky-head { position: sticky; top: var(--sx-sticky); z-index: 5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-card-lift, .sx-card-lift:hover, .sx-zoom, .sx-card-lift:hover .sx-zoom { transform: none !important; transition: none !important; }
+}

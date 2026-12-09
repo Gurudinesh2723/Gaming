@@ -1,0 +1,14 @@
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+# Program ids are generated per cluster by scripts/devnet-setup.sh. No mainnet entry on purpose.
+[programs.localnet]
+withdrawal = "G4MSBB9srobhzH1eGZztENfrw2sz6BMsvLLqyCMNQCtH"
+
+[provider]
+cluster = "localnet"
+# Throwaway local wallet only. Never point this at a funded or owner key.
+wallet = "./.keys/dev-wallet.json"

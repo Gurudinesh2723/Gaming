@@ -1,0 +1,19 @@
+*.db
+*.db-shm
+*.db-wal
+*.log
+.axion_key_*
+.env
+.env.*
+.sax_key_*
+backend/data/
+backend/dist/
+frontend/dist-*/
+frontend/dist/
+frontend/assets-src/models/raw/
+node_modules/
+!*.env.example
+!.env.example
+
+# production release packages (npm run release)
+/release/

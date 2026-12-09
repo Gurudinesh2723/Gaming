@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "models": {
+    "crimson-tempest": {
+      "lods": {
+        "high": {
+          "file": "crimson-tempest.glb",
+          "tris": 32000,
+          "kb": 1629
+        },
+        "battle": {
+          "file": "crimson-tempest.battle.glb",
+          "tris": 7000,
+          "kb": 388
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.49651,
+          -0.40978,
+          -0.49986
+        ],
+        "max": [
+          0.49651,
+          0.40907,
+          0.5
+        ]
+      },
+      "materialFix": {
+        "from": {
+          "rough": 0.015,
+          "metal": 0.959
+        },
+        "to": {
+          "rough": 0.3,
+          "metal": 0.9
+        }
+      }
+    }
+  }
+}

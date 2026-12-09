@@ -1,0 +1,171 @@
+name: finance-chain-tests
+
+# Builds the withdrawal program for Solana and runs its security suite on a local validator (no funds).
+# The optional devnet job is manual only and uses throwaway keypairs generated inside the job.
+on:
+  push:
+    branches: [finance-devnet-ci]
+  workflow_dispatch:
+    inputs:
+      devnet:
+        description: 'Also deploy to devnet with throwaway keys'
+        type: boolean
+        default: false
+      devnet_e2e:
+        description: 'Run the full devnet end to end (throwaway keys, test mint, program deploy, deposit, game, memos, revenue, withdrawal)'
+        type: boolean
+        default: false
+      fund_wait_minutes:
+        description: 'devnet_e2e: minutes to wait for you to fund the printed throwaway bank address at https://faucet.solana.com (the RPC airdrop is closed on devnet)'
+        type: string
+        default: '25'
+
+permissions:
+  contents: read
+
+jobs:
+  validator-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Install Solana (Agave) tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: npm --prefix backend ci
+      - name: Typecheck server
+        run: npm --prefix backend run typecheck
+      - name: Run finance tests (simulated chain)
+        run: npm --prefix backend test -- src/
+      - name: Build program and run validator security suite
+        run: bash backend/contracts/withdrawal/scripts/test-local.sh
+      - name: Build the sax_core proof program (Merkle vault removed, doc 09 F1/F2)
+        working-directory: backend/contracts/sax_core/programs/midearth_core
+        run: cargo build-sbf
+
+  devnet:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.devnet }}
+    needs: validator-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Install Solana (Agave) tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Devnet setup (throwaway keys, devnet genesis check)
+        run: bash backend/contracts/withdrawal/scripts/devnet-setup.sh
+      - name: Devnet deploy (throwaway deployer)
+        run: bash backend/contracts/withdrawal/scripts/devnet-deploy.sh
+
+  # The whole money flow (deposit, sweep, credit, 30% commission game, memos, revenue, withdrawal through the program, replay checks,
+  # reconciliation) against a LOCAL solana-test-validator: free airdrops, no faucet, no devnet SOL, runs on every push.
+  localnet-e2e:
+    needs: validator-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Install Solana (Agave) tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: npm --prefix backend ci
+      - name: Build program with a throwaway program id
+        run: bash backend/contracts/withdrawal/scripts/devnet-e2e-build.sh
+      - name: Start a local validator
+        run: |
+          solana-test-validator --reset --quiet --ledger "$RUNNER_TEMP/ledger" > "$RUNNER_TEMP/validator.log" 2>&1 &
+          for i in $(seq 1 90); do curl -s localhost:8899/health | grep -q ok && break; sleep 1; done
+          curl -s localhost:8899/health
+      - name: Local end to end
+        env:
+          E2E_LOCAL: '1'
+          E2E_RPC_URL: http://127.0.0.1:8899
+          E2E_PROGRAM_KEYPAIR: ${{ github.workspace }}/backend/contracts/withdrawal/.keys/e2e-program.json
+          E2E_PROGRAM_SO: ${{ github.workspace }}/backend/contracts/withdrawal/target/deploy/withdrawal.so
+          E2E_REPORT_PATH: ${{ github.workspace }}/localnet-e2e-report.json
+        run: npx --prefix backend tsx backend/scripts/devnet-e2e.ts
+      - name: Upload report (public addresses and signatures only)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: localnet-e2e-report
+          path: localnet-e2e-report.json
+          if-no-files-found: ignore
+      - name: Validator log tail
+        if: ${{ failure() }}
+        run: tail -40 "$RUNNER_TEMP/validator.log" || true
+      - name: Remove throwaway keys
+        if: ${{ always() }}
+        run: rm -rf backend/contracts/withdrawal/.keys
+
+  # Manual only. Everything is generated inside the job: throwaway keypairs, a devnet test mint standing in for IDLE, a temporary
+  # sqlite database. No repository secret is required. Optional secrets: DEVNET_RPC_URL (a devnet RPC, avoids public rate limits) and
+  # DEVNET_FUNDING_KEYPAIR (a DEVNET ONLY wallet you fund once, JSON secret key array, pays the throwaway bank).
+  # The public devnet RPC airdrop is closed (410), so without that secret the job prints the throwaway bank address and waits
+  # fund_wait_minutes for you to send it ~5 devnet SOL from https://faucet.solana.com. The script refuses anything whose genesis
+  # hash is not devnet and never prints a key.
+  devnet-e2e:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.devnet_e2e }}
+    needs: validator-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Install Solana (Agave) tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: npm --prefix backend ci
+      - name: Build program with a throwaway devnet program id
+        run: bash backend/contracts/withdrawal/scripts/devnet-e2e-build.sh
+      - name: Devnet end to end
+        env:
+          E2E_PROGRAM_KEYPAIR: ${{ github.workspace }}/backend/contracts/withdrawal/.keys/e2e-program.json
+          E2E_PROGRAM_SO: ${{ github.workspace }}/backend/contracts/withdrawal/target/deploy/withdrawal.so
+          E2E_REPORT_PATH: ${{ github.workspace }}/devnet-e2e-report.json
+          FUND_WAIT_MINUTES: ${{ inputs.fund_wait_minutes }}
+          E2E_RPC_URL: ${{ secrets.DEVNET_RPC_URL }}
+          E2E_FUNDING_KEYPAIR: ${{ secrets.DEVNET_FUNDING_KEYPAIR }}
+        run: |
+          # Actions expressions cannot multiply, so convert minutes to seconds here
+          export E2E_FUND_WAIT_SECS=$(( ${FUND_WAIT_MINUTES:-0} * 60 ))
+          npx --prefix backend tsx backend/scripts/devnet-e2e.ts
+      - name: Upload report (public addresses and signatures only)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: devnet-e2e-report
+          path: devnet-e2e-report.json
+          if-no-files-found: ignore
+      - name: Remove throwaway keys
+        if: ${{ always() }}
+        run: rm -rf backend/contracts/withdrawal/.keys

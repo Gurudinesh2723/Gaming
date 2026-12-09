@@ -1,0 +1,11 @@
+.git
+node_modules
+**/node_modules
+frontend/dist
+frontend/dist-*
+backend/dist
+backend/data
+frontend/assets-src
+*.log
+.env
+backend/.env

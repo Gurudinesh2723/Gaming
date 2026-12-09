@@ -1,0 +1,20 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from './lib/auth';
+import App from './App';
+import BrandIntro from './components/BrandIntro';
+import { Toaster } from './lib/toast';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <AuthProvider>
+        <App />
+        <BrandIntro />
+        <Toaster />
+      </AuthProvider>
+    </BrowserRouter>
+  </React.StrictMode>,
+);

@@ -1,0 +1,10 @@
+# ProxPlay: AI agents are welcome.
+# Agent instructions: /skill.md   Agent API: /api/v1/
+
+User-agent: *
+Allow: /
+Allow: /skill.md
+Allow: /api/v1/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /wallet

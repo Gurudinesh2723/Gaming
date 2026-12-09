@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@vortrix/sim": ["./src/sim/index.ts"],
+      "@vortrix/sim/metadata": ["./src/sim/metadata.ts"],
+      "@vortrix/sim/*": ["./src/sim/*"]
+    }
+  },
+  "include": ["src", "scripts/devnet-e2e.ts"]
+}

@@ -1,0 +1,383 @@
+@import "tailwindcss";
+@import "./premium.css";
+@import "./theme-light.css";
+
+@font-face { font-family: "Geist"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/Geist-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/Geist-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; font-style: normal; font-display: swap; src: url("/fonts/Geist-SemiBold.woff2") format("woff2"); }
+
+@theme {
+  /* ProxPlay design tokens. Every colour below resolves to a theme variable (see :root[data-theme] further down), so
+     the public site, the player dashboard and the admin console switch together between Teal Ocean and Arctic Ice.
+     Old class keys stay: molten = the palette's bright accent, electric = its soft light accent, gold = the logo gold
+     (primary call to action and prize highlights, identical in both themes). */
+  --color-obsidian: var(--px-ink);       /* page ink */
+  --color-graphite: var(--px-surface);   /* raised surface */
+  --color-carbon: var(--px-surface-2);   /* controls, chips */
+  --color-titanium: var(--px-text-2);    /* secondary text (AA on ink) */
+  --color-premium: var(--px-text);       /* primary text */
+  --color-gold-100: var(--px-gold-hi);
+  --color-gold-300: var(--px-gold);
+  --color-gold-500: var(--px-gold-mid);
+  --color-gold-700: var(--px-gold-2);
+  --color-gold-900: var(--px-gold-deep);
+  --color-electric: var(--px-acc-hi);
+  --color-molten: var(--px-acc);
+  --color-gold: var(--px-gold);
+  --color-line: var(--line);
+  --color-muted: var(--px-muted);        /* AA on ink and on surfaces */
+  --color-success: #5FD39A;
+  --color-warn: #F0B04A;
+  --color-danger: #F07A84;
+
+  --font-display: "Big Shoulders Display", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-geist: "Geist", "Inter", system-ui, sans-serif;
+  --font-num: "Barlow Condensed", "Inter", system-ui, sans-serif;
+  --font-brand: "Poppins", "Inter", system-ui, sans-serif;
+}
+
+/* ---- Themes. Teal Ocean is the default; Arctic Ice is opt in via <html data-theme="arctic">. The tiny script in
+   index.html sets the attribute from localStorage before first paint, so there is no flash. ----
+   Teal Ocean palette: #062C30 #0B6B6E #0FA3A8 #2ED4C7 #82ECE4 #D9FAF6
+   Arctic Ice palette: #0B2A3D #104E6F #1E7EA0 #4DB6D6 #A9E4F7 #E6F8FF
+   Roles: a deeper derived ink for the page, the darkest palette shade for surfaces, mid shades for lines and fills,
+   bright shades for accents, the lightest for highlights. The logo gold is the primary call to action in both. */
+:root, :root[data-theme="teal"] {
+  color-scheme: dark;
+  --px-ink: #03181B;        --px-ink-rgb: 3 24 27;
+  --px-surface: #072429;    --px-surface-rgb: 7 36 41;
+  --px-surface-2: #0A3035;  --px-surface-2-rgb: 10 48 53;
+  --px-surface-3: #0E3B41;
+  --px-text: #ECFBF9;       --px-text-rgb: 236 251 249;
+  --px-text-2: #B7D6D2;     --px-text-2-rgb: 183 214 210;
+  --px-muted: #86ABA7;
+  --px-acc: #2ED4C7;        --px-acc-rgb: 46 212 199;
+  --px-acc-hi: #82ECE4;     --px-acc-hi-rgb: 130 236 228;
+  --px-acc-top: #D9FAF6;
+  --px-acc-2: #0FA3A8;      --px-acc-2-rgb: 15 163 168;
+  --px-acc-3: #0B6B6E;      --px-acc-3-rgb: 11 107 110;
+  --px-glow-rgb: 46 212 199;
+}
+:root[data-theme="arctic"] {
+  --px-ink: #04121D;        --px-ink-rgb: 4 18 29;
+  --px-surface: #081F2E;    --px-surface-rgb: 8 31 46;
+  --px-surface-2: #0D2B3F;  --px-surface-2-rgb: 13 43 63;
+  --px-surface-3: #12374F;
+  --px-text: #EEF8FD;       --px-text-rgb: 238 248 253;
+  --px-text-2: #B6CFDC;     --px-text-2-rgb: 182 207 220;
+  --px-muted: #86A6B8;
+  --px-acc: #4DB6D6;        --px-acc-rgb: 77 182 214;
+  --px-acc-hi: #A9E4F7;     --px-acc-hi-rgb: 169 228 247;
+  --px-acc-top: #E6F8FF;
+  --px-acc-2: #1E7EA0;      --px-acc-2-rgb: 30 126 160;
+  --px-acc-3: #104E6F;      --px-acc-3-rgb: 16 78 111;
+  --px-glow-rgb: 77 182 214;
+}
+:root {
+  /* logo gold: identical in both themes (call to action, prize figures, winners) */
+  --px-gold-hi: #FFE08A; --px-gold: #FFC224; --px-gold-mid: #F5AE18; --px-gold-2: #E89A0C; --px-gold-deep: #9A5E05;
+  --px-gold-rgb: 255 194 36;
+  /* logo violet: used sparingly (agent highlights, the intro glow) */
+  --px-violet: #8B5CFF; --px-violet-rgb: 139 92 255;
+  --px-on-gold: #1A1204;   /* text on gold buttons */
+  --px-on-acc: #021214;    /* text on accent buttons */
+  --line: rgb(var(--px-acc-2-rgb) / 0.20);
+  --px-foil: linear-gradient(135deg, var(--px-acc-hi) 0%, var(--px-acc-2) 100%);
+  --px-glow: 0 0 0 1px rgb(var(--px-acc-rgb) / .28), 0 12px 40px -16px rgb(var(--px-acc-rgb) / .45);
+  /* accent material (was gold foil): bright palette sweep for surfaces and glows */
+  --foil: linear-gradient(135deg, var(--px-acc-top) 0%, var(--px-acc-hi) 18%, var(--px-acc) 40%, var(--px-acc-2) 62%, var(--px-acc-3) 76%, var(--px-acc) 90%, var(--px-acc-hi) 100%);
+  /* primary buttons: the logo gold */
+  --foil-btn: linear-gradient(180deg, #FFE38F 0%, #FFCB3A 34%, #F8B21C 68%, #E89A0C 100%);
+  /* highlight figures (prize amounts, vault numbers): the logo gold gradient */
+  --foil-text: linear-gradient(180deg, #FFE9A6 0%, #FFC83A 40%, #F2A814 70%, #FFD35C 100%);
+  --foil-edge-top: rgba(255, 244, 205, .6);
+  --foil-edge-bottom: rgba(150, 90, 5, .55);
+  --foil-edge: linear-gradient(180deg, rgb(var(--px-acc-hi-rgb) / .30), rgb(var(--px-acc-rgb) / .08) 45%, rgb(var(--px-acc-3-rgb) / .45));
+  --foil-glow: radial-gradient(closest-side, rgb(var(--px-acc-rgb) / .20), rgb(var(--px-acc-rgb) / 0));
+  --foil-highlight: inset 0 1px 0 rgb(var(--px-acc-hi-rgb) / .08);
+}
+
+html, body, #root { background: var(--px-ink); color: var(--px-text); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+.font-geist { font-family: var(--font-geist); }
+.font-display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.92; }
+.font-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; color: var(--px-muted); }
+.hairline { border-color: var(--line); }
+/* wordmark: gold foil top to bottom, ".ai" softer and lighter */
+.text-foil { background: var(--foil-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.text-foil-soft { color: var(--px-acc-hi); -webkit-text-fill-color: var(--px-acc-hi); font-weight: 400; }
+.bg-foil { background: var(--foil); }
+
+::selection { background: var(--px-acc); color: var(--px-ink); }
+
+:focus-visible { outline: 2px solid var(--px-acc); outline-offset: 2px; box-shadow: 0 0 0 4px rgb(var(--px-acc-rgb) / .16); }
+
+/* spinning-top loader + machined ring motifs */
+@keyframes vx-spin { to { transform: rotate(360deg); } }
+@keyframes vx-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.vx-top-spin { animation: vx-spin 0.42s linear infinite; }
+.vx-top-sway { animation: vx-sway 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.vx-rot-slow { animation: vx-spin 90s linear infinite; }
+.vx-rot-mid { animation: vx-spin 40s linear infinite; }
+.vx-rot-rev { animation: vx-spin 60s linear infinite reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-top-spin, .vx-top-sway, .vx-rot-slow, .vx-rot-mid, .vx-rot-rev { animation: none !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ==== Dashboard shell and component classes ====
+   Everything below sits in Tailwind's components layer, so a utility on the same element (hidden, lg:hidden, flex,
+   bg-molten, rounded-*, pt-*) always wins over the component default. Unlayered CSS beats every layer, which is how the
+   mobile top bar used to render on desktop next to the desktop bar. Only deliberate overrides of utilities stay
+   unlayered (after this block). */
+@layer components {
+/* ---- user dashboard: glass surfaces, aurora backdrop, gold vault ---- */
+.dash-glass {
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012)), rgb(var(--px-surface-rgb) / .72);
+  border: 1px solid rgb(var(--px-text-2-rgb) / .10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 24px 60px -36px rgba(0,0,0,.9);
+  backdrop-filter: blur(14px);
+}
+.dash-glass:hover { border-color: rgb(var(--px-text-2-rgb) / .18); }
+.dash-aurora {
+  background: conic-gradient(from 200deg at 50% 50%, rgb(var(--px-acc-2-rgb) / 0.33), rgb(var(--px-acc-hi-rgb) / 0.20), rgb(var(--px-acc-rgb) / 0.27), rgb(var(--px-acc-3-rgb) / 0.27), rgb(var(--px-acc-2-rgb) / 0.33));
+  animation: dash-drift 22s ease-in-out infinite alternate;
+}
+@keyframes dash-drift { from { transform: translateX(-54%) rotate(0deg) scale(1); } to { transform: translateX(-46%) rotate(14deg) scale(1.08); } }
+.dash-shine {
+  background-image: linear-gradient(100deg, var(--px-acc-2) 0%, var(--px-acc-hi) 40%, #ffffff 50%, var(--px-acc-hi) 60%, var(--px-acc-2) 100%);
+  background-size: 220% 100%;
+  animation: dash-shine 7s ease-in-out infinite alternate;
+}
+@keyframes dash-shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.dash-vault {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(var(--px-acc-rgb) / .22), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgb(var(--px-acc-rgb) / .08), transparent 60%),
+    linear-gradient(160deg, var(--px-surface-2) 0%, var(--px-surface) 55%, var(--px-surface) 100%);
+  border: 1px solid rgb(var(--px-acc-rgb) / .28);
+  box-shadow: inset 0 1px 0 rgb(var(--px-acc-hi-rgb) / .14), 0 30px 80px -40px rgb(var(--px-acc-rgb) / .45);
+}
+.dash-vault-sheen {
+  background: linear-gradient(125deg, transparent 38%, rgb(var(--px-acc-hi-rgb) / .18) 50%, transparent 62%);
+  background-size: 260% 100%; background-position: 130% 0;
+  animation: dash-sheen 1.6s cubic-bezier(.45,0,.25,1) .6s 1 both;
+}
+.dash-vault:hover .dash-vault-sheen { animation-name: dash-sheen-b; animation-delay: 0s; }
+@keyframes dash-sheen { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+@keyframes dash-sheen-b { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+.dash-draw { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: dash-draw 1.6s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes dash-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .dash-aurora, .dash-shine, .dash-vault-sheen { animation: none !important; } .dash-draw { stroke-dashoffset: 0; } }
+
+/* dashboard shell: thin scrollbars inside the floating sidebar and tab strips */
+.dash-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--px-text-2-rgb) / 0.18) transparent; }
+.dash-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.dash-scroll::-webkit-scrollbar-thumb { background: rgb(var(--px-text-2-rgb) / 0.18); border-radius: 999px; }
+
+/* dashboard card: the single surface used by every dashboard block */
+.dash-card {
+  position: relative; overflow: hidden; border-radius: 22px;
+  border: 1px solid rgb(var(--px-acc-rgb) / 0.11);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.012) 55%), var(--px-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 50px -34px rgba(0, 0, 0, 0.9);
+}
+
+/* ---- dashboard shell: laptop first responsive system (360 to 2560 px, 720 to 1440 px tall) ----
+   Spacing scale: --dash-gap (card gaps), --dash-pad (card padding), --dash-gutter (page side padding).
+   Utilities for pages: .dash-grid-auto (auto-fit cards, min width via --dash-min), .dash-grid-fill (auto-fill),
+   .dash-stack (vertical rhythm), .dash-pad (fluid card padding), .dash-fluid-h2 (fluid section title). */
+/* Density scale. Tuned so a 1920 px laptop at 125 % (1536 x 750 to 864 viewport) gets the compact set the owner liked at 75 % zoom,
+   1920 x 1080 gets the comfortable set, and short screens tighten vertically. Everything below reads these tokens. */
+.dash-root {
+  --dash-gutter: clamp(14px, 1.8vw, 40px);
+  --dash-gap: clamp(10px, 0.85vw, 18px);
+  --dash-pad: clamp(14px, 1.05vw, 22px);
+  --dash-radius: clamp(14px, 1.05vw, 20px);
+  --dash-ctl: 38px;            /* control height: buttons, tabs, inputs */
+  --dash-fs: 13px;             /* body copy in cards */
+  --dash-fs-sm: 11.5px;        /* captions */
+  --dash-row-h: 38px; --dash-head-h: 64px; --dash-nav-gap: 10px; --dash-nav-fs: 13.5px;
+  overflow-x: clip;
+}
+@media (min-width: 1800px) and (min-height: 940px) {
+  .dash-root { --dash-ctl: 42px; --dash-fs: 14px; --dash-fs-sm: 12px; --dash-row-h: 42px; --dash-head-h: 70px; --dash-nav-gap: 14px; --dash-nav-fs: 14.5px; }
+}
+.dash-main { padding-left: 0; }
+@media (min-width: 1024px) { .dash-main { padding-left: calc(var(--sbw) + 8px); } }
+.dash-content {
+  width: 100%; min-width: 0; margin-inline: auto;
+  max-width: clamp(960px, 90vw, 1680px);
+  padding: 4px var(--dash-gutter) clamp(40px, 7vh, 80px);
+}
+.dash-topbar { padding-inline: var(--dash-gutter); }
+.dash-sticky-top {
+  position: sticky; top: 0; z-index: 30; align-items: center; gap: 12px; min-height: 56px;
+  padding-inline: var(--dash-gutter);
+  background: rgb(var(--px-ink-rgb) / .82); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: 1px solid rgb(var(--px-acc-rgb) / .08);
+}
+.dash-bar-inner { display: flex; align-items: center; gap: 12px; width: 100%; margin-inline: auto; max-width: calc(clamp(960px, 90vw, 1680px) - 2 * var(--dash-gutter)); }
+.dash-sticky-top .dash-display { white-space: nowrap; }
+@media (max-width: 400px) { .dash-sticky-top { gap: 8px; } .dash-sticky-top .dash-display { font-size: 15px !important; } }
+.dash-row { height: var(--dash-row-h); font-size: var(--dash-nav-fs); }
+.dash-brand-bar { height: var(--dash-head-h); }
+.dash-nav-group + .dash-nav-group { margin-top: var(--dash-nav-gap); }
+.dash-title { font-size: clamp(26px, calc(14px + 1.5vw), 48px); }
+.dash-fluid-h2 { font-size: clamp(15px, calc(11px + .45vw), 19px); }
+
+/* fluid type for dashboard figures */
+.dz-greet { font-size: clamp(26px, calc(12px + 1.55vw), 46px); line-height: .95; }
+.dz-hero-num { font-size: clamp(34px, calc(14px + 2vw), 56px); line-height: .9; }
+.dz-kpi { font-size: clamp(22px, calc(10px + 1vw), 32px); line-height: 1; }
+.dz-card-title { font-size: clamp(13.5px, calc(10px + .3vw), 16px); }
+.dz-body { font-size: var(--dash-fs); }
+.dz-cap { font-size: var(--dash-fs-sm); }
+.dz-ctl { height: var(--dash-ctl); }
+
+/* the dashboard button family: one height, one radius, so every action row aligns */
+.dash-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--dash-ctl); padding-inline: 16px;
+  border-radius: 11px; font-size: 12.5px; font-weight: 600; white-space: nowrap; letter-spacing: .01em;
+  border: 1px solid rgb(var(--px-acc-rgb) / .20); background: rgba(255, 255, 255, .03); color: var(--px-text);
+  transition: background-color .18s, border-color .18s, color .18s, transform .18s;
+}
+.dash-btn:hover { border-color: rgb(var(--px-acc-rgb) / .34); background: rgba(255, 255, 255, .06); }
+.dash-btn:active { transform: translateY(1px); }
+.dash-btn[disabled] { opacity: .45; pointer-events: none; }
+.dash-btn-gold { border-color: rgb(var(--px-acc-rgb) / .45); background: rgb(var(--px-acc-rgb) / .12); color: var(--px-acc-hi); }
+.dash-btn-gold:hover { border-color: rgb(var(--px-acc-rgb) / .8); background: rgb(var(--px-acc-rgb) / .2); }
+.dash-btn-sm { height: calc(var(--dash-ctl) - 8px); padding-inline: 12px; font-size: 12px; border-radius: 9px; }
+/* the shared Play now split button, re-skinned to the dashboard family */
+.dash-play > button { height: var(--dash-ctl) !important; letter-spacing: .12em !important; font-size: 11.5px !important; }
+.dash-play > button:first-child { border-radius: 11px 0 0 11px !important; padding-inline: 18px !important; }
+.dash-play > button:only-of-type { border-radius: 11px !important; }
+.dash-play > button:nth-child(2) { border-radius: 0 11px 11px 0 !important; width: 36px !important; }
+
+/* KPI grid: 6 tiles that always fill whole rows (6, 3 or 2 per row) */
+.dash-kpis { display: grid; gap: var(--dash-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container dashpage (min-width: 720px) { .dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container dashpage (min-width: 1180px) { .dash-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.dash-page { container: dashpage / inline-size; }
+/* page grids driven by the page width (not the viewport, the sidebar changes it) */
+.dash-g2, .dash-g3, .dash-hero-grid, .dash-g-wide { display: grid; gap: var(--dash-gap); grid-template-columns: minmax(0, 1fr); }
+@container dashpage (min-width: 760px) {
+  .dash-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-g3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@container dashpage (min-width: 900px) {
+  .dash-hero-grid { grid-template-columns: minmax(0, 1fr) clamp(320px, 31%, 420px); }
+}
+@container dashpage (min-width: 1080px) {
+  .dash-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash-g3 > :last-child:nth-child(odd) { grid-column: auto; }
+  .dash-g-wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+.dash-agents-grid { display: grid; gap: var(--dash-gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+@container dashpage (min-width: 760px) {
+  .dash-agents-grid[data-few] { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) minmax(240px, 0.7fr); }
+}
+.dash-g2 > *, .dash-g3 > *, .dash-hero-grid > *, .dash-g-wide > *, .dash-kpis > * { min-width: 0; }
+@keyframes dash-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.dash-rise { animation: dash-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .dash-rise { animation: none; } }
+.dash-skel { background: linear-gradient(90deg, rgba(255,255,255,.035), rgba(255,255,255,.07), rgba(255,255,255,.035)); background-size: 200% 100%; animation: dash-skel 1.4s ease-in-out infinite; border-radius: 10px; }
+@keyframes dash-skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .dash-skel { animation: none; } }
+.dash-pad { padding: var(--dash-pad); }
+.dash-stack { display: grid; gap: var(--dash-gap); }
+.dash-grid-auto, .dash-grid-fill {
+  display: grid; gap: var(--dash-gap); --dash-min: 260px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--dash-min)), 1fr));
+}
+.dash-grid-fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--dash-min)), 1fr)); }
+.dash-grid-auto > *, .dash-grid-fill > * { min-width: 0; }
+.dash-card, .dash-glass { min-width: 0; max-width: 100%; }
+.dash-card { border-radius: var(--dash-radius); }
+.dash-root img, .dash-root svg, .dash-root video { max-width: 100%; }
+.dash-root table { max-width: 100%; }
+.dash-root :where(a, button, [role="tab"], [role="radio"], input, select, textarea):focus-visible {
+  outline: 2px solid var(--px-acc); outline-offset: 2px; border-radius: 10px;
+}
+@media (max-height: 860px) {
+  .dash-root { --dash-row-h: 36px; --dash-head-h: 60px; --dash-nav-gap: 8px; }
+}
+@media (max-height: 800px) { .dash-acct { display: none !important; } }
+@media (max-height: 760px) {
+  .dash-root { --dash-row-h: 33px; --dash-head-h: 54px; --dash-nav-gap: 5px; --dash-ctl: 36px; }
+  .dash-nav-title { padding-bottom: 2px !important; }
+}
+@media (max-height: 640px) { .dash-nav-title { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dash-root * { scroll-behavior: auto !important; } }
+} /* end @layer components */
+
+/* Deliberate utility overrides (unlayered on purpose): the sidebar wordmark scales with the sidebar so it never
+   truncates, whatever text size the brand markup sets. */
+.dash-brand-bar .dash-display { font-size: clamp(18px, 1.3vw, 25px); }
+
+/* ==== Metallic foil layer: buttons, sheen sweep, gold edges, dividers (components layer so utilities still win) ==== */
+@layer components {
+.btn-foil {
+  background: var(--foil-btn); color: var(--px-on-gold);
+  box-shadow: inset 0 1px 0 var(--foil-edge-top), inset 0 -1px 0 var(--foil-edge-bottom), 0 6px 18px -10px rgb(var(--px-gold-rgb) / .55);
+  transition: box-shadow .25s ease, filter .25s ease;
+}
+.btn-foil:hover { filter: brightness(1.04); box-shadow: inset 0 1px 0 var(--foil-edge-top), inset 0 -1px 0 var(--foil-edge-bottom), 0 0 0 1px rgb(var(--px-gold-rgb) / .35), 0 10px 30px -8px rgb(var(--px-gold-rgb) / .6); }
+/* diagonal light sweep: once on load, again on hover or focus */
+.foil-sheen { position: relative; overflow: hidden; isolation: isolate; }
+.foil-sheen::after {
+  content: ''; position: absolute; top: -30%; bottom: -30%; left: 0; width: 38%; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, transparent, rgb(var(--px-acc-hi-rgb) / .55), transparent);
+  transform: translateX(-200%) skewX(-35deg); opacity: 0;
+  animation: foil-sweep 1.6s cubic-bezier(.45, 0, .25, 1) .5s 1 both;
+}
+.foil-sheen:hover::after, .foil-sheen:focus-visible::after { animation-name: foil-sweep-b; animation-delay: 0s; }
+@keyframes foil-sweep { 0% { transform: translateX(-200%) skewX(-35deg); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(380%) skewX(-35deg); opacity: 0; } }
+@keyframes foil-sweep-b { 0% { transform: translateX(-200%) skewX(-35deg); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(380%) skewX(-35deg); opacity: 0; } }
+/* foil text with a sweep (admin headline numbers, prize amounts, vault figures) */
+.sheen-text {
+  background-image: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .85) 50%, transparent 62%), var(--foil-text);
+  background-size: 250% 100%, 100% 100%; background-position: 160% 0, 0 0; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sheen-text 1.6s cubic-bezier(.45, 0, .25, 1) .5s 1 both;
+}
+.sheen-text:hover { animation-name: sheen-text-b; animation-delay: 0s; }
+@keyframes sheen-text { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+@keyframes sheen-text-b { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+/* gold hairline edge on surfaces (mask ring) */
+.dash-card, .dash-glass { position: relative; }
+.dash-card::before, .dash-glass::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: var(--foil-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.dash-card, .dash-glass { box-shadow: var(--foil-highlight), 0 24px 50px -34px rgba(0, 0, 0, .9); }
+/* dividers fade out from a gold centre */
+.divider-gold { height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--px-acc-rgb) / .45) 50%, transparent); }
+.glow-gold { background: var(--foil-glow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foil-sheen::after { display: none; }
+  .sheen-text { animation: none; background-image: var(--foil-text); background-size: 100% 100%; background-position: 0 0; }
+  .sheen-text:hover { animation: none; }
+}
+
+/* ---- brand lockup pieces (components/brand/BrandMark) ---- */
+.px-subtitle { display: block; font-family: var(--font-brand); font-weight: 500; text-transform: uppercase; letter-spacing: .2em; line-height: 1.35; color: var(--px-acc-top); opacity: .88; text-wrap: balance; }
+.px-divider { display: block; width: 1px; flex: none; background: linear-gradient(180deg, rgb(var(--px-acc-hi-rgb) / 0), rgb(var(--px-acc-hi-rgb) / .55) 50%, rgb(var(--px-acc-hi-rgb) / 0)); }
+
+/* ---- theme switch (components/ThemeSwitch) ---- */
+.px-theme { position: relative; display: inline-flex; align-items: center; gap: 2px; height: 34px; padding: 3px; border-radius: 999px; border: 1px solid rgb(var(--px-acc-2-rgb) / .35); background: rgb(var(--px-surface-rgb) / .7); flex: none; }
+.px-theme button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font: 600 11px/1 var(--font-sans); letter-spacing: .06em; color: var(--px-text-2); white-space: nowrap; transition: color .2s, background-color .25s, box-shadow .25s; }
+.px-theme button:hover { color: var(--px-text); }
+.px-theme button[aria-checked="true"] { color: var(--px-text); background: rgb(var(--px-acc-rgb) / .16); box-shadow: inset 0 0 0 1px rgb(var(--px-acc-rgb) / .45); }
+.px-theme .sw { width: 12px; height: 12px; border-radius: 999px; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.px-theme .sw-teal { background: conic-gradient(from 200deg, #062C30, #0FA3A8, #2ED4C7, #82ECE4, #062C30); }
+.px-theme .sw-arctic { background: conic-gradient(from 200deg, #0B2A3D, #1E7EA0, #4DB6D6, #A9E4F7, #0B2A3D); }
+.px-theme.compact button { padding: 0 7px; }
+.px-theme.compact .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

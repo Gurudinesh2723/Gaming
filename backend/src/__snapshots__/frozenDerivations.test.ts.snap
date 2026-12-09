@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`frozen key and id derivations > derives byte identical keys, ids and sim addresses 1`] = `
+{
+  "admin": "9pxHtYeo4cJszZmtG5cVNkdo3TLGBW8awzfYNzM5BBuG",
+  "agent1": "EXxreYeTBWnJjhN59UWRN1BeaXEKKjGQJKgsshHpdrwZ",
+  "agent42": "a7SM7ARhdGUfx7LwjKibZkgEkQ7qzioAWDiZTLdK3XX",
+  "cfgAdmin": "EXesh9X1Kxtd2xSSF2Y6zruiCuPp6DbSdcbZ18671uWy",
+  "idle": "5hTRENXWDPUAMpnmHzXy1G8jDRkXdNkhE9B1UwDeunAD",
+  "other": "HjiwD4gH5csjeUB3w1W4SefLNhgT6dyoFvtUMpaNzXH4",
+  "program": "341JearMcq1NnGUYRkgoYMFoXPpJuStihd4jZJw5Pnzq",
+  "seed": "120ecdf338653e4793dc5155f5caeb07118a355b709316b935c9bfdb5e1d8022",
+  "settlement": "6c4e9a034fe622dfb07e2967947aaed5",
+  "signer": "E9ocUSpUYZZ5WYtY6zhitdgcRbLD3mn4JmyckV5HXifF",
+  "usdc": "JDnrrKf49wcJM5hvZxi8bQNJny4wqtKC7SDrjKWF8uss",
+  "usdt": "7G4i3eatSXZVySPEAgPUTYWheWor7t33aw54DtTHBCwU",
+  "vault": "FASbVmDDadAhN9n1qau2JBEEKSkULMivyqogMY14mWDX",
+}
+`;
