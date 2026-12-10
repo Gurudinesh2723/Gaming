@@ -21,8 +21,10 @@ services:
         fromDatabase:
           name: proxplay-db
           property: connectionString
+      # Demo data is already in the database. Seeding an empty database on the free Postgres takes ~14 minutes,
+      # longer than Render waits for the port, so it stays off.
       - key: SEED_DEMO
-        value: "1"
+        value: "0"
       - key: SAMPLE_AGENTS
         value: "1"
       - key: PUBLIC_WEB_URL
