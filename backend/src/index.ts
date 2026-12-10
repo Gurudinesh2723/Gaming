@@ -128,8 +128,55 @@ const onListening = () => {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 };
 
-if (cfg.host) server.listen(cfg.port, cfg.host, onListening);
-else server.listen(cfg.port, onListening);
+// PostgreSQL: one writing server at a time. On a zero downtime deploy (Render, Fly...) the old server keeps the writer lock
+// until the platform sees the new one healthy, and the new one cannot open the database until the old one lets go. So,
+// before opening the database, wait for the lock WITHOUT blocking the event loop, answering /api/health meanwhile: the
+// platform then stops the old server, the lock frees, and this one takes over. Every other request gets 503 for those seconds.
+const booting = (req: http.IncomingMessage, res: http.ServerResponse) => {
+  const health = (req.url ?? '').split('?')[0] === '/api/health';
+  res.writeHead(health ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(health ? {} : { 'retry-after': '5' }) });
+  res.end(JSON.stringify(health ? { ok: true, service: 'proxplay-server', starting: true } : { error: 'The server is starting, try again in a few seconds', code: 'STARTING' }));
+};
+
+async function waitForPgWriterLock(url: string, maxMs: number) {
+  // @ts-expect-error pg ships no type declarations in this project (src/pg/bridge.ts uses it the same way)
+  const { default: pg } = await import('pg');
+  const until = Date.now() + maxMs;
+  let logged = false;
+  for (;;) {
+    const c = new pg.Client({ connectionString: url, application_name: 'proxplay-boot' });
+    try {
+      await c.connect();
+      const r = await c.query('SELECT pg_try_advisory_lock($1) AS ok', [PG_WRITER_LOCK]);
+      if (r.rows[0]?.ok) {
+        await c.query('SELECT pg_advisory_unlock($1)', [PG_WRITER_LOCK]);
+        return;
+      }
+      if (!logged) log.info('db.waiting_for_writer_lock', { note: 'another server holds the database; answering health checks until it stops' });
+      logged = true;
+    } catch (e) {
+      log.warn('db.lock_probe_failed', { err: String((e as Error)?.message ?? e) });
+    } finally {
+      await c.end().catch(() => {});
+    }
+    if (Date.now() >= until) return; // openDb then waits (and fails) with its own clear error
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
+const start = () => {
+  if (!cfg.databaseUrl) return onListening();
+  server.on('request', booting);
+  waitForPgWriterLock(cfg.databaseUrl, 15 * 60_000)
+    .catch((e) => log.warn('db.lock_probe_failed', { err: String(e) }))
+    .then(() => {
+      server.removeListener('request', booting);
+      onListening();
+    });
+};
+
+if (cfg.host) server.listen(cfg.port, cfg.host, start);
+else server.listen(cfg.port, start);
 
 /** Advisory lock id held by the one server allowed to write to the PostgreSQL database. */
 const PG_WRITER_LOCK = 5_381_257;
